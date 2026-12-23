@@ -20,3 +20,9 @@
 | RT-7B | infra，时间线、成员栏、对应文案             | 初次仓库检查      | 3 分钟，改用标准触发器、双语文案           |
 | RT-7C | ux，创建、输入、对应文案                    | 初次仓库检查      | 3 分钟，稳定成员标识、标准输入框、双语文案 |
 | RT-7D | 主控，房间与语言切换、整合                  | 初次仓库检查      | 降低检查进程并发，核对全部检查和新版验收   |
+
+## RT-8 · four-real-v1
+
+- RT-8L · lead owns tests/tools/roundtable live runner and docs, after P0. Production UI, two messages, 12 Codex turns maximum, no retries, local receipts only.
+- RT-8D · independent verifier reads protocol, runner and fresh results only. No provider calls. Review must precede native edits.
+- RT-8B · infrastructure researcher reads Windows build and profile constraints only. No build or edits, five minutes. Report launch options to lead.

@@ -29,3 +29,7 @@ node tests/tools/roundtable/benchmark.mjs
 ```
 
 带 --live 的检查消耗两个短 Codex 订阅回合。省略时不调用模型，I1 缺失，I2 使用独立测试数据，总体按失败退出。报告与截图写入 out/roundtable-reports 下每次新建的目录。--verify 对照当前 HEAD 和工作区状态，旧 SHA 或脏工作区均标为 Stale。报告只记录该次运行，不能证明后续变更。
+
+## four-real-v1 · before native integration
+
+Two empty profiles, production hidden Electron renderer and Codex provider. One @all post per profile. No retries. Independent 4 × 1, discussion 4 × 2. Four concurrent slots. Predeclare 14 checks, I1–I4 and D1–D8 for the 12 ordered recipient deliveries plus I-room and D-room for end-to-end UI, round barrier, overlapping calls, setup, stop and persisted state. Require distinct ephemeral threads and turns, monotonic receipts, exact per-delivery context IDs, own name plus five uppercase letters on first contact, and all four previous strings reproduced by each second-round recipient. No extra deliveries. Record provider receipt overlap separately. A failed first room blocks the second. Require clean, stable SHA. Fail closed on missing, skipped, crashed, stale or incomplete results. Independent review of raw evidence is required before editing native Orca.

@@ -8,7 +8,7 @@ const output = resolve('out/roundtable')
 const profile = () => mkdtemp(join(output, 'test-'))
 const viewport = { width: 1280, height: 820 }
 
-async function hidden(entry, directory, evidence, check) {
+export async function hidden(entry, directory, evidence, check) {
   const application = await electron.launch({
     args: [join(output, entry), `--user-data-dir=${directory}`],
     env: { ...process.env, ORCA_BACKGROUND_LAUNCH: '1' },
