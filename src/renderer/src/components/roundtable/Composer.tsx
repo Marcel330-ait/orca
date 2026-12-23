@@ -6,6 +6,9 @@ import { isImeOwnedKeyboardEvent } from '@/lib/text-input/ime/ime-composition-ke
 import type { Command, Room } from '../../../../shared/roundtable'
 import { createNonSecureContextUuid } from '../../../../shared/identifiers/non-secure-context-uuid'
 
+import { composerCopy } from './composer-copy'
+import { useLabLanguage } from './lab-language'
+
 export type Draft = { id: string; text: string }
 
 export function Composer({
@@ -21,6 +24,7 @@ export function Composer({
   draft: Draft
   setDraft: (draft: Draft) => void
 }): React.JSX.Element {
+  const copy = composerCopy[useLabLanguage()]
   const [confirm, setConfirm] = useState(false)
   const input = useRef<HTMLTextAreaElement>(null)
   const paused = room.status === 'paused'
@@ -54,16 +58,16 @@ export function Composer({
     <div className="mx-auto w-full max-w-3xl px-5 pb-5 lg:px-7">
       {paused && (
         <p role="status" className="mb-2 text-xs text-muted-foreground">
-          已暂停后续调度。进行中的请求可能继续，新消息将排队。
+          {copy.paused}
         </p>
       )}
       <div className="rounded-xl border bg-background p-3 shadow-xs focus-within:border-ring">
         <Textarea
           ref={input}
-          className="min-h-12 resize-none rounded-none border-0 bg-transparent p-0 text-sm shadow-none focus-visible:ring-0 dark:bg-transparent"
+          variant="composite"
           data-testid="composer"
-          aria-label="消息"
-          placeholder="输入消息，或 @ 指定成员…"
+          aria-label={copy.field}
+          placeholder={copy.hint}
           value={draft.text}
           readOnly={busy}
           maxLength={8000}
@@ -99,7 +103,7 @@ export function Composer({
             onClick={() => void submit()}
           >
             <ArrowUp />
-            {paused ? '排队' : '发送'}
+            {paused ? copy.queue : copy.send}
           </Button>
         </div>
       </div>
@@ -107,16 +111,14 @@ export function Composer({
         <div
           className="mt-2 flex items-center gap-2"
           role="group"
-          aria-label="确认停止讨论"
+          aria-label={copy.confirm}
           onKeyDown={(event) => {
             if (event.key === 'Escape') {
               setConfirm(false)
             }
           }}
         >
-          <p className="mr-auto text-xs leading-5 text-muted-foreground">
-            停止后群聊将封存，无法继续。服务端可能仍在处理已发出的请求。
-          </p>
+          <p className="mr-auto text-xs leading-5 text-muted-foreground">{copy.warning}</p>
           <Button
             autoFocus
             variant="ghost"
@@ -124,7 +126,7 @@ export function Composer({
             disabled={busy}
             onClick={() => setConfirm(false)}
           >
-            取消
+            {copy.cancel}
           </Button>
           <Button
             variant="destructive"
@@ -133,16 +135,14 @@ export function Composer({
             data-testid="confirm-stop"
             onClick={() => void dispatch({ type: 'stop', roomId: room.id })}
           >
-            确认停止
+            {copy.confirmStop}
           </Button>
         </div>
       ) : (
         <div className="mt-2 flex items-center gap-1">
           <p className="mr-auto text-xs text-muted-foreground">
-            {room.setup.mode === 'discussion'
-              ? '公开讨论，@ 仅指定回答者，历史消息可供全员参考。'
-              : '未指定时发给所有成员'}
-            {draft.text.length > 7200 && ` · ${draft.text.length} / 8000`}
+            {room.setup.mode === 'discussion' ? copy.publicHistory : copy.broadcast}
+            {draft.text.length > 7200 && copy.length(draft.text.length)}
           </p>
           <Button
             variant="ghost-muted"
@@ -152,7 +152,7 @@ export function Composer({
             onClick={() => void dispatch({ type: paused ? 'resume' : 'pause', roomId: room.id })}
           >
             {paused ? <Play /> : <Pause />}
-            {paused ? '继续' : '暂停'}
+            {paused ? copy.resume : copy.pause}
           </Button>
           <Button
             variant="ghost-muted-destructive"
@@ -162,7 +162,7 @@ export function Composer({
             onClick={() => setConfirm(true)}
           >
             <Square />
-            停止
+            {copy.stop}
           </Button>
         </div>
       )}

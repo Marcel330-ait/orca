@@ -148,6 +148,10 @@ export async function historyScroll(evidence) {
   assert.ok(intercepted, 'Refusing to launch without the synthetic provider')
   return hidden('fixture.cjs', directory, evidence, async ({ page, byId, send }) => {
     await page.emulateMedia({ colorScheme: 'light' })
+    await byId('language').click()
+    await page.getByRole('heading', { name: 'New group chat' }).waitFor()
+    await byId('language').click()
+    await page.getByRole('heading', { name: '新建群聊' }).waitFor()
     await byId('title').fill('团队如何减少会议？')
     await byId('add-member').click()
     await byId('add-member').click()

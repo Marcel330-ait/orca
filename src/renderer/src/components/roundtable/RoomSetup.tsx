@@ -7,7 +7,13 @@ import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import { setupSchema, type Setup } from '../../../../shared/roundtable'
 
-const names = ['小满', '青禾', '北辰', '白露']
+import { createNonSecureContextUuid } from '../../../../shared/identifiers/non-secure-context-uuid'
+import { useLabLanguage } from './lab-language'
+import { setupCopy } from './setup-copy'
+
+function newMember(name: string) {
+  return { id: createNonSecureContextUuid(), name }
+}
 
 export function RoomSetup({
   onCreate,
@@ -18,17 +24,22 @@ export function RoomSetup({
   onCancel?: () => void
   busy: boolean
 }): React.JSX.Element {
-  const [setup, setSetup] = useState<Setup>({
-    title: '圆桌讨论',
-    names: names.slice(0, 2),
+  const copy = setupCopy[useLabLanguage()]
+  const [members, setMembers] = useState(() => copy.names.slice(0, 2).map(newMember))
+  const [setup, setSetup] = useState<Omit<Setup, 'names'>>({
+    title: copy.initialTitle,
     concurrency: 2,
     rounds: 1,
     mode: 'independent'
   })
-  const changeNames = (next: string[]) =>
-    setSetup({ ...setup, names: next, concurrency: Math.min(setup.concurrency, next.length) })
+  const names = members.map((member) => member.name)
+  function removeMember(id: string) {
+    const next = members.filter((member) => member.id !== id)
+    setMembers(next)
+    setSetup({ ...setup, concurrency: Math.min(setup.concurrency, next.length) })
+  }
   const independent = setup.mode === 'independent'
-  const result = setupSchema.safeParse(setup)
+  const result = setupSchema.safeParse({ ...setup, names })
   const invalidNames =
     !result.success && result.error.issues.some((issue) => issue.path[0] === 'names')
   return (
@@ -48,13 +59,11 @@ export function RoomSetup({
         }}
       >
         <div>
-          <h1 className="text-xl font-semibold">新建群聊</h1>
-          <p className="mt-2 text-sm leading-6 text-muted-foreground">
-            每位成员使用独立的 Codex 上下文，只回复消息，不调用工具。
-          </p>
+          <h1 className="text-xl font-semibold">{copy.newRoom}</h1>
+          <p className="mt-2 text-sm leading-6 text-muted-foreground">{copy.explanation}</p>
         </div>
         <div className="space-y-2">
-          <Label htmlFor="room-title">群聊名称</Label>
+          <Label htmlFor="room-title">{copy.roomName}</Label>
           <Input
             autoFocus
             required
@@ -69,54 +78,55 @@ export function RoomSetup({
         <div>
           <div className="mb-2 flex items-center justify-between">
             <h2 className="text-sm font-medium">
-              成员 <span className="text-xs text-muted-foreground">{setup.names.length} / 4</span>
+              {copy.members}{' '}
+              <span className="text-xs text-muted-foreground">{copy.count(members.length)}</span>
             </h2>
             <Button
               data-testid="add-member"
               type="button"
               variant="ghost"
               size="xs"
-              disabled={setup.names.length >= 4}
+              disabled={members.length >= 4}
               onClick={() =>
-                changeNames([
-                  ...setup.names,
-                  names.find((name) => !setup.names.includes(name)) ?? ''
+                setMembers([
+                  ...members,
+                  newMember(copy.names.find((name) => !names.includes(name)) ?? '')
                 ])
               }
             >
               <Plus />
-              添加成员
+              {copy.addMember}
             </Button>
           </div>
           <div className="grid gap-3 sm:grid-cols-2">
-            {setup.names.map((name, index) => (
-              <div key={index} className="flex items-center gap-1">
+            {members.map((member, index) => (
+              <div key={member.id} className="flex items-center gap-1">
                 <Input
-                  aria-label={`成员 ${index + 1} 的名字`}
+                  aria-label={copy.nameFor(index + 1)}
                   maxLength={24}
                   required
                   aria-invalid={invalidNames}
                   data-testid={`member-${index}`}
-                  value={name}
-                  onChange={(event) => changeNames(setup.names.with(index, event.target.value))}
+                  value={member.name}
+                  onChange={(event) =>
+                    setMembers(members.with(index, { ...member, name: event.target.value }))
+                  }
                 />
-                {setup.names.length > 2 && (
+                {members.length > 2 && (
                   <Tooltip>
                     <TooltipTrigger asChild>
                       <Button
                         type="button"
                         variant="ghost-muted"
                         size="icon-sm"
-                        aria-label={`移除成员 ${index + 1}`}
-                        onClick={() =>
-                          changeNames(setup.names.filter((_, position) => position !== index))
-                        }
+                        aria-label={copy.removeAt(index + 1)}
+                        onClick={() => removeMember(member.id)}
                       >
                         <X />
                       </Button>
                     </TooltipTrigger>
                     <TooltipContent side="top" sideOffset={4}>
-                      移除成员
+                      {copy.removeMember}
                     </TooltipContent>
                   </Tooltip>
                 )}
@@ -125,13 +135,13 @@ export function RoomSetup({
           </div>
           {invalidNames && (
             <p role="alert" className="mt-2 text-xs text-destructive">
-              名字须唯一，只能用文字、数字、下划线或短横线，不能使用 all 或 everyone。
+              {copy.invalidNames}
             </p>
           )}
         </div>
         <div className="space-y-3">
           <h2 id="mode-label" className="text-sm font-medium">
-            协作方式
+            {copy.mode}
           </h2>
           <RadioGroup
             aria-labelledby="mode-label"
@@ -148,39 +158,39 @@ export function RoomSetup({
             <RadioGroupItem variant="card" value="independent" data-testid="independent">
               <span className="flex items-center gap-2 text-sm font-medium">
                 <Columns2 />
-                独立回答
+                {copy.independent}
               </span>
               <span className="mt-2 block text-xs leading-5 text-muted-foreground">
-                每人回答一次，互相看不到答案。
+                {copy.independentHint}
               </span>
             </RadioGroupItem>
             <RadioGroupItem variant="card" value="discussion" data-testid="discussion">
               <span className="flex items-center gap-2 text-sm font-medium">
                 <MessagesSquare />
-                自由讨论
+                {copy.discussion}
               </span>
               <span className="mt-2 block text-xs leading-5 text-muted-foreground">
-                从第二轮起可参考前一轮的回复。
+                {copy.discussionHint}
               </span>
             </RadioGroupItem>
           </RadioGroup>
         </div>
         <div className="grid grid-cols-2 gap-3">
           <div className="space-y-2">
-            <Label htmlFor="room-concurrency">最大并发</Label>
+            <Label htmlFor="room-concurrency">{copy.concurrency}</Label>
             <Input
               id="room-concurrency"
               data-testid="concurrency"
               type="number"
               min={1}
-              max={setup.names.length}
+              max={members.length}
               required
               value={setup.concurrency || ''}
               onChange={(event) => setSetup({ ...setup, concurrency: Number(event.target.value) })}
             />
           </div>
           <div className="space-y-2">
-            <Label htmlFor="room-rounds">每条消息最多轮数</Label>
+            <Label htmlFor="room-rounds">{copy.rounds}</Label>
             <Input
               id="room-rounds"
               data-testid="rounds"
@@ -196,15 +206,16 @@ export function RoomSetup({
         </div>
         <div className="flex items-center gap-2 border-t pt-5">
           <p className="mr-auto text-xs leading-5 text-muted-foreground">
-            发送消息会使用 Codex 额度。{!independent && '单独 @ 一人只回复一轮。'}
+            {copy.usage}
+            {!independent && copy.direct}
           </p>
           {onCancel && (
             <Button type="button" size="sm" variant="ghost" disabled={busy} onClick={onCancel}>
-              取消
+              {copy.cancel}
             </Button>
           )}
           <Button type="submit" size="sm" data-testid="create" disabled={busy || !result.success}>
-            创建群聊
+            {copy.create}
           </Button>
         </div>
       </form>

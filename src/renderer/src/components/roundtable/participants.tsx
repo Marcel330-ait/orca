@@ -2,21 +2,13 @@ import React from 'react'
 import { Activity, CircleAlert, CircleCheck, Clock3, Loader2, Square } from 'lucide-react'
 import { cn } from '@/lib/class-names'
 import type { Delivery, Room } from '../../../../shared/roundtable'
+import { useLabLanguage } from './lab-language'
+import { transcriptCopy } from './transcript-copy'
 
-export const modeNames = { independent: '独立回答', discussion: '自由讨论' }
-export const roomStatus = { running: '开放中', paused: '已暂停', stopped: '已封存' }
-const deliveryStatus = {
-  queued: '排队中',
-  starting: '请求中',
-  received: '已接收',
-  replied: '已回复',
-  failed: '失败',
-  'timed-out': '已超时',
-  cancelled: '已取消',
-  interrupted: '已中断'
-}
+export { modeNames, roomStatus } from './transcript-copy'
 
 export function Avatar({ name }: { name?: string }): React.JSX.Element {
+  const copy = transcriptCopy[useLabLanguage()]
   return (
     <span
       aria-hidden="true"
@@ -25,7 +17,7 @@ export function Avatar({ name }: { name?: string }): React.JSX.Element {
         name ? 'border bg-secondary text-secondary-foreground' : 'bg-foreground text-background'
       )}
     >
-      {name ? Array.from(name)[0] : '我'}
+      {name ? Array.from(name)[0] : copy.initial}
     </span>
   )
 }
@@ -35,6 +27,7 @@ function inFlight({ status }: Delivery): boolean {
 }
 
 export function DeliveryStatus({ delivery }: { delivery: Delivery }): React.JSX.Element {
+  const copy = transcriptCopy[useLabLanguage()]
   const { status } = delivery
   const failed = status === 'failed' || status === 'timed-out' || status === 'interrupted'
   const Icon = inFlight(delivery)
@@ -54,27 +47,28 @@ export function DeliveryStatus({ delivery }: { delivery: Delivery }): React.JSX.
       )}
     >
       <Icon className={cn('size-3', inFlight(delivery) && 'motion-safe:animate-spin')} />
-      {deliveryStatus[status]}
+      {copy.delivery[status]}
     </span>
   )
 }
 
 export function Participants({ room }: { room: Room }): React.JSX.Element {
+  const copy = transcriptCopy[useLabLanguage()]
   const { members, deliveries, setup } = room
   const counts = [
-    ['当前并发', `${deliveries.filter(inFlight).length} / ${setup.concurrency}`],
-    ['每条最多', `${setup.rounds} 轮`],
-    ['排队中', deliveries.filter((d) => d.status === 'queued').length],
-    ['已回复', deliveries.filter((d) => d.status === 'replied').length],
-    ['Token 与费用', '未知']
+    [copy.concurrency, `${deliveries.filter(inFlight).length} / ${setup.concurrency}`],
+    [copy.limit, copy.rounds(setup.rounds)],
+    [copy.delivery.queued, deliveries.filter((d) => d.status === 'queued').length],
+    [copy.delivery.replied, deliveries.filter((d) => d.status === 'replied').length],
+    [copy.usage, copy.unknown]
   ]
   return (
     <aside
-      aria-label="成员与调度"
+      aria-label={copy.panel}
       className="scrollbar-sleek w-52 shrink-0 overflow-y-auto border-l bg-muted/25 px-5 xl:w-60"
     >
       <h2 className="flex h-14 items-center gap-2 text-sm font-medium">
-        成员 <span className="text-xs text-muted-foreground">{members.length}</span>
+        {copy.members} <span className="text-xs text-muted-foreground">{members.length}</span>
       </h2>
       <ul className="space-y-5 pb-6">
         {members.map((member) => {
@@ -90,10 +84,11 @@ export function Participants({ room }: { room: Room }): React.JSX.Element {
                 <div className="mt-0.5 flex flex-wrap items-center gap-1.5 text-xs text-muted-foreground">
                   {delivery ? (
                     <>
-                      <DeliveryStatus delivery={delivery} />第 {delivery.round} 轮
+                      <DeliveryStatus delivery={delivery} />
+                      {copy.round(delivery.round)}
                     </>
                   ) : (
-                    '暂无请求'
+                    copy.idle
                   )}
                 </div>
                 {model && (
@@ -107,7 +102,7 @@ export function Participants({ room }: { room: Room }): React.JSX.Element {
       <section className="border-t py-5">
         <h2 className="mb-4 flex items-center gap-2 text-sm font-medium">
           <Activity className="size-4" />
-          调度
+          {copy.scheduling}
         </h2>
         <dl className="space-y-3 text-xs tabular-nums">
           {counts.map(([label, count]) => (
@@ -119,10 +114,8 @@ export function Participants({ room }: { room: Room }): React.JSX.Element {
         </dl>
       </section>
       <p className="border-t py-5 text-xs leading-5 text-muted-foreground">
-        {setup.mode === 'independent'
-          ? '成员独立作答，互相看不到答案。'
-          : '成员可参考前一轮的公开回复。单独 @ 一人只回复一轮。'}
-        每次投递使用独立的 Codex 上下文，只回复消息，不调用工具。
+        {copy[setup.mode]}
+        {copy.context}
       </p>
     </aside>
   )

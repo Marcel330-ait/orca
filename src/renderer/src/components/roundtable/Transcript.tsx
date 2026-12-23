@@ -4,35 +4,29 @@ import { Button } from '@/components/ui/button'
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible'
 import type { Delivery, Post, Room } from '../../../../shared/roundtable'
 import { Avatar, DeliveryStatus } from './participants'
-
-const clock = new Intl.DateTimeFormat('zh-CN', {
-  hour: '2-digit',
-  minute: '2-digit',
-  second: '2-digit'
-})
+import { useLabLanguage } from './lab-language'
+import { transcriptCopy } from './transcript-copy'
 
 function Execution({ delivery, name }: { delivery: Delivery; name: string }): React.JSX.Element {
+  const copy = transcriptCopy[useLabLanguage()]
   const { receipt, startedAt, receivedAt, endedAt } = delivery
   const values = [
-    ['投递 ID', delivery.id],
-    ['消息 ID', delivery.postId],
-    ['线程', receipt?.threadId],
-    ['轮次 ID', receipt?.turnId],
-    ['模型', receipt?.model],
-    ['开始', startedAt && clock.format(startedAt)],
-    ['接收', receivedAt && clock.format(receivedAt)],
-    ['结束', endedAt && clock.format(endedAt)],
-    ['上下文 ID', delivery.contextIds.join(' · ')]
+    [copy.deliveryId, delivery.id],
+    [copy.postId, delivery.postId],
+    [copy.threadId, receipt?.threadId],
+    [copy.turnId, receipt?.turnId],
+    [copy.model, receipt?.model],
+    [copy.started, startedAt && copy.clock.format(startedAt)],
+    [copy.received, receivedAt && copy.clock.format(receivedAt)],
+    [copy.ended, endedAt && copy.clock.format(endedAt)],
+    [copy.contextIds, delivery.contextIds.join(' · ')]
   ]
   return (
     <Collapsible className="min-w-0">
-      <CollapsibleTrigger
-        variant="chat"
-        className="items-center gap-2 text-xs text-muted-foreground"
-      >
+      <CollapsibleTrigger variant="chat">
         <ChevronRight className="size-3 shrink-0 group-data-[state=open]:rotate-90" />
         <span className="truncate">{name}</span>
-        <span className="shrink-0">第 {delivery.round} 轮</span>
+        <span className="shrink-0">{copy.round(delivery.round)}</span>
         <DeliveryStatus delivery={delivery} />
       </CollapsibleTrigger>
       <CollapsibleContent>
@@ -48,7 +42,7 @@ function Execution({ delivery, name }: { delivery: Delivery; name: string }): Re
         </dl>
       </CollapsibleContent>
       {delivery.error && (
-        <p className="py-1 text-xs break-words text-destructive">{delivery.error}</p>
+        <p className="py-1 text-xs break-words text-destructive">{copy.error(delivery.error)}</p>
       )}
     </Collapsible>
   )
@@ -82,6 +76,7 @@ function conversation(room: Room) {
 }
 
 export function Transcript({ room }: { room: Room }): React.JSX.Element {
+  const copy = transcriptCopy[useLabLanguage()]
   const viewport = useRef<HTMLDivElement>(null)
   const following = useRef(true)
   const [showJump, setShowJump] = useState(false)
@@ -111,7 +106,7 @@ export function Transcript({ room }: { room: Room }): React.JSX.Element {
       <div
         ref={viewport}
         role="region"
-        aria-label="聊天记录"
+        aria-label={copy.transcript}
         data-testid="transcript"
         className="scrollbar-sleek h-full overflow-y-auto overscroll-contain select-text"
         onScroll={(event) => {
@@ -124,12 +119,10 @@ export function Transcript({ room }: { room: Room }): React.JSX.Element {
           <div className="flex min-h-full flex-col items-center justify-center gap-2 px-8 py-6 text-center">
             <MessagesSquare className="mb-2 size-8 text-muted-foreground" />
             <h2 className="text-base font-medium">
-              {room.status === 'stopped' ? '没有聊天记录' : '从一个问题开始'}
+              {room.status === 'stopped' ? copy.empty : copy.begin}
             </h2>
             {room.status !== 'stopped' && (
-              <p className="text-sm leading-6 text-muted-foreground">
-                直接发送给所有成员，或用 @ 指定回答的人。
-              </p>
+              <p className="text-sm leading-6 text-muted-foreground">{copy.hint}</p>
             )}
           </div>
         )}
@@ -147,18 +140,16 @@ export function Transcript({ room }: { room: Room }): React.JSX.Element {
                 <div className="min-w-0 flex-1">
                   <header className="flex flex-wrap items-baseline gap-x-2 gap-y-1 text-xs text-muted-foreground">
                     <h3 className="text-sm font-semibold break-all text-foreground">
-                      {name ?? '我'}
+                      {name ?? copy.user}
                     </h3>
                     <time className="text-2xs tabular-nums" dateTime={new Date(at).toISOString()}>
-                      {clock.format(at)}
+                      {copy.clock.format(at)}
                     </time>
                     {reply ? (
-                      <span>
-                        回应 #{number} · 第 {reply.round} 轮
-                      </span>
+                      <span>{copy.reply(number, reply.round)}</span>
                     ) : (
                       <span className="break-all">
-                        #{number} → {post.recipients.map(memberName).join('、')}
+                        {copy.addressed(number, post.recipients.map(memberName))}
                       </span>
                     )}
                   </header>
@@ -190,7 +181,7 @@ export function Transcript({ room }: { room: Room }): React.JSX.Element {
           className="absolute bottom-2 left-1/2 -translate-x-1/2"
         >
           <ArrowDown />
-          回到最新
+          {copy.jump}
         </Button>
       )}
     </div>
