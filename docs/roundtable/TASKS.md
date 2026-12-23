@@ -33,3 +33,8 @@
 - RT-9C · UI worker owns desktop shell and native Roundtable components. Accessible titlebar entry and native panel, safe dismissal, no standalone regressions. Local edits and targeted lint only.
 - RT-9L · lead owns preload, isolated host validation, launcher, evidence, docs and integration fixes. No additional subscription turns.
 - RT-9D · independent reviewer owns read-only review of integrated diff and machine results. No code changes or model calls. Review after workers, then independently inspect final artifacts.
+
+## RT-10 · native prerequisites and final verification
+
+- RT-10B · infrastructure worker compiles Orca's patched node-pty and Windows process tree from installed dependency sources using the existing portable Windows SDK and MSVC. Only generated dependency artifacts and isolated D-drive build directories. No edits to tracked dependencies or test gates.
+- RT-10L · lead builds four Windows add-ons, adds the isolated preload entry to the web typecheck project and reruns native verification on the corrected commit. RT-9D reviews the results. No live turns.

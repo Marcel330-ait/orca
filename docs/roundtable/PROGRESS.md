@@ -32,3 +32,5 @@ RT-8D independently accepted four-real-v1 on clean 8ecd7c347a8772814e4f52c7a3cde
 ## Native integration
 
 RT-9B/C implemented the per-profile host and native desktop panel. RT-9D reviewed the sources and flagged the quit veto, cancelled navigation and local account disclosure. The lead addressed all three and added scrollable compact viewport access. Native regression uses `node tests/tools/roundtable/native.mjs` after package setup. It builds fresh output and never resumes its paused model queue. Reports in out/roundtable-reports are local only. Require the exact reviewed SHA, finished=true, stale=false, complete IDs and a clean worktree. Earlier reports are stale at any newer SHA. See the delivery manifest for the final independent verdict.
+
+The first native gate at 3e18362e selected 44 checks. Two failed (unlisted preload source and missing C++ build environment before unit tests). The 18 offline checks from that revision are historical. Keep the failure and all superseded reports separate. The local machine has a portable compiler and SDK. Use the project's original native-runtime probes to verify compiled dependencies before the corrected gate.
