@@ -43,6 +43,7 @@ import {
 import { quitAttemptCoordinator } from '../../window/quit-attempt-coordinator'
 import { fenceMainProcessCloudOnQuit } from '../cloud-startup/cloud-lifecycle'
 import { drainBackendShutdownCheckpoint } from '../../ipc/runtime-client/backend-shutdown-checkpoint'
+import { shutdownRoundtable } from '../../ipc/roundtable'
 import { stopQuitService } from './quit-service-stop'
 import { installedBundleRestart } from './installed-bundle-restart'
 
@@ -144,18 +145,15 @@ function retireBrowsers(hub: Promise<BrowserHub> | null): NamedQuitTeardown[] {
 
 function installWillQuitHandler(): void {
   app.on('will-quit', (event: Event) => {
-    // The second pass must not start fresh writes that process exit would interrupt.
-    if (daemonDisconnectDone) {
-      return
-    }
-    // Prevent exit before awaiting work. Synchronous network-profile writes would block the same thread as their deadline timer (#9447).
-    if (!quitTeardownStartGate.tryStart(event)) {
+    // Prevent exit before awaiting writes, but let the second pass exit without starting new work.
+    if (daemonDisconnectDone || !quitTeardownStartGate.tryStart(event)) {
       return
     }
     if (process.platform === 'win32') {
       recordDurableCrashBreadcrumb('main_process_quit_committed')
     }
     fenceMainProcessCloudOnQuit()
+    const roundtableShutdown = shutdownRoundtable()
     stopQuitService('hook status updates', () => state.core.uninstallHookStatusRepublish?.())
     state.core.uninstallHookStatusRepublish = null
     stopQuitService('keep-awake status updates', () => state.unsubscribeAgentAwakeStatusChanges?.())
@@ -252,6 +250,7 @@ function installWillQuitHandler(): void {
         const { teardownsFulfilled } = await finishQuitTeardown({
           teardowns: [
             ...coreTeardowns,
+            { name: 'roundtable', promise: roundtableShutdown },
             // Set by afterPushStopped above; quit observes the helper's exit.
             { name: 'menu-bar-helper', promise: waitForMacMenuBarRetirement() },
             {

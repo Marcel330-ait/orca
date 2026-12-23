@@ -5,3 +5,7 @@
 ## 本地基准
 
 `node tests/tools/roundtable/benchmark.mjs` 在内存里运行 100 个四人房间，每条消息两轮，并发上限为二，共 800 次合成投递。它测量状态机开销，排除磁盘、网络、模型和 Electron。比较版本时固定 Node、机器、后台负载和迭代次数。
+
+## Four real Codex seats
+
+Run `node tests/tools/roundtable/four-live.mjs --live` only when authorized to use up to twelve ChatGPT subscription turns. The two rooms use separate profiles and exactly one shared user question each. The production adapter checks account type and provider. Each respondent generates a short name and code without history, then each discussion respondent must reproduce the exact four prior responses after the barrier. This tests isolation and public delivery, not expertise, spontaneous collaboration or quality gains. No leaders or roles. See PROGRESS for the dated result. All seats reported the same model. The minimum windows of overlapping admitted requests in the three batches were 3125, 1904 and 3302 ms. Server-side simultaneous inference cannot be inferred. Subscription usage, tokens and monetary cost are unknown.

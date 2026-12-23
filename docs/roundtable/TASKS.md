@@ -26,3 +26,10 @@
 - RT-8L · lead owns tests/tools/roundtable live runner and docs, after P0. Production UI, two messages, 12 Codex turns maximum, no retries, local receipts only.
 - RT-8D · independent verifier reads protocol, runner and fresh results only. No provider calls. Review must precede native edits.
 - RT-8B · infrastructure researcher reads Windows build and profile constraints only. No build or edits, five minutes. Report launch options to lead.
+
+## RT-9 · native desktop after RT-8D acceptance
+
+- RT-9B · infrastructure worker owns lazy native IPC, main-process bootstrap and quit teardown. Main window+frame only, same provider and per-profile archive. Local edits and targeted lint only.
+- RT-9C · UI worker owns desktop shell and native Roundtable components. Accessible titlebar entry and native panel, safe dismissal, no standalone regressions. Local edits and targeted lint only.
+- RT-9L · lead owns preload, isolated host validation, launcher, evidence, docs and integration fixes. No additional subscription turns.
+- RT-9D · independent reviewer owns read-only review of integrated diff and machine results. No code changes or model calls. Review after workers, then independently inspect final artifacts.

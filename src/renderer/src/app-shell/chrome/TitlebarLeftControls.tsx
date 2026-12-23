@@ -93,7 +93,13 @@ function useTitlebarControlFocusHandoff(controlsRef: React.RefObject<TitlebarCon
 }
 
 /** Reuse left chrome across full-width and sidebar-width headers so controls/popovers stay consistent. */
-export function TitlebarLeftControls({ layout }: { layout: AppChromeLayout }): React.JSX.Element {
+export function TitlebarLeftControls({
+  layout,
+  roundtable
+}: {
+  layout: AppChromeLayout
+  roundtable?: React.ReactNode
+}): React.JSX.Element {
   const t = useTranslate()
   const toggleSidebar = appStoreActions.toggleSidebar
   const isSecondaryWindow = isSecondaryAppWindow()
@@ -229,6 +235,7 @@ export function TitlebarLeftControls({ layout }: { layout: AppChromeLayout }): R
             </TooltipContent>
           </Tooltip>
         )}
+        {roundtable}
         {isSecondaryWindow && (
           <Tooltip>
             <TooltipTrigger asChild>

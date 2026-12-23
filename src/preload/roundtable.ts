@@ -11,4 +11,6 @@ const api: RoundtableApi = {
   }
 }
 
-contextBridge.exposeInMainWorld('roundtable', api)
+if (process.contextIsolated && process.isMainFrame) {
+  contextBridge.exposeInMainWorld('roundtable', api)
+}

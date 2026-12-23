@@ -10,6 +10,7 @@ import { RightSidebar } from '@/components/right-sidebar/right-sidebar-preload'
 import { withTerminalWebglPrime } from '@/lib/pane-manager/terminal-rendering/terminal-webgl-chunk-prime'
 import Sidebar from '../components/sidebar/index'
 import { AppRail } from '../components/app-rail/AppRail'
+import { useNativeRoundtable } from '../components/roundtable/use-native-roundtable'
 import { RecoverableRenderErrorBoundary } from '../components/error-boundaries/RecoverableRenderErrorBoundary'
 import { FloatingTerminalToggleButton } from '../components/floating-terminal/trigger/FloatingTerminalToggleButton'
 import { TerminalWorkbenchContainer } from '../components/terminal/workbench/TerminalWorkbenchContainer'
@@ -144,7 +145,10 @@ export function AppWorkspaceShell(props: {
 }): React.JSX.Element {
   const t = useTranslate()
   const { layout, floatingWorkspace } = props
-  const titlebarLeftControls = <TitlebarLeftControls layout={layout} />
+  const roundtable = useNativeRoundtable()
+  const titlebarLeftControls = (
+    <TitlebarLeftControls layout={layout} roundtable={roundtable.button} />
+  )
   const pageColumnRef = useRef<HTMLDivElement | null>(null)
   useRailPageFocusRecovery(pageColumnRef)
   const titlebarMainStrip = <TitlebarMainStrip layout={layout} />
@@ -319,6 +323,7 @@ export function AppWorkspaceShell(props: {
             </div>
           </div>
         </div>
+        {roundtable.panel}
         {/* Retain the shell for stable layout while heavy panels disconnect; tasks can unmount it. */}
         {shouldMountRightSidebar ? (
           <RightSidebarLazyHost layout={layout}>

@@ -162,6 +162,7 @@ export async function historyScroll(evidence) {
     await send('@all 如果每周少开两次例会，怎样让信息依然畅通？')
     const first = await waitForReplies(page, 4)
     assert.equal(first.members.length, 4)
+    evidence.fixtureRoom = first
     const transcript = byId('transcript')
     await transcript.locator('article').nth(4).waitFor()
     await page.screenshot({ path: join(evidence.dir, 'chat.png') })

@@ -24,3 +24,7 @@ powershell.exe -NoProfile -File .\config\scripts\roundtable\start.ps1 -Rebuild
 ## 边界
 
 仅本地 Windows 桌面实验室，默认简体中文，可切换英文。部分主进程提示仍以原文显示。单独启动，尚未嵌入原群聊菜单。活动群不可增删成员，头像取名字首字，不支持多厂商、常驻供应商会话、私聊、工具、远程、移动、Leader、Research、成本硬预算和自动验收。整份存档随状态更新写入，超长群聊的性能未验证。供应商端是否已终止无法由本地停止证明。
+
+## Four-seat acceptance
+
+RT-8D independently accepted four-real-v1 on clean 8ecd7c347a8772814e4f52c7a3cdef0e4b27fcf0, 2026-12-23T07:41:49.216Z. Expected 14, executed 14, passed 14, failed 0, missing 0, skipped 0. Reviewer recomputed checks over both raw archives, snapshots and report before native integration started. Distinct receipts for all 12 turns. All three batches had four overlapping admitted deliveries. This evidence is historical and stale for later commits, as is the earlier P0 evidence. No further model turns allocated to the native checks.

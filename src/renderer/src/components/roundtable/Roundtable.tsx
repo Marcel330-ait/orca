@@ -84,7 +84,20 @@ function Rooms({
   )
 }
 
-export function Roundtable({ api }: { api: RoundtableApi }): React.JSX.Element {
+type RoomFrame = (
+  content: React.JSX.Element,
+  language: LabLanguage,
+  state: State | undefined,
+  busy: boolean
+) => React.JSX.Element
+
+export function Roundtable({
+  api,
+  frame
+}: {
+  api: RoundtableApi
+  frame?: RoomFrame
+}): React.JSX.Element {
   const [language, setLanguage] = useState<LabLanguage>('zh')
   const copy = roomCopy[language]
   const [state, setState] = useState<State>()
@@ -149,7 +162,7 @@ export function Roundtable({ api }: { api: RoundtableApi }): React.JSX.Element {
   }
 
   if (!state) {
-    return (
+    const status = (
       <main
         className="grid h-full place-items-center bg-background text-sm text-foreground"
         role="status"
@@ -157,12 +170,13 @@ export function Roundtable({ api }: { api: RoundtableApi }): React.JSX.Element {
         {error || copy.loading}
       </main>
     )
+    return frame ? frame(status, language, state, busy) : status
   }
   const room = creating
     ? undefined
     : (state.rooms.find((item) => item.id === selection) ?? state.rooms[0])
   const readonly = room?.status === 'stopped' || room !== state.rooms[0] || Boolean(state.error)
-  return (
+  const content = (
     <LabLanguageContext value={language}>
       <div
         lang={language}
@@ -247,6 +261,7 @@ export function Roundtable({ api }: { api: RoundtableApi }): React.JSX.Element {
       </div>
     </LabLanguageContext>
   )
+  return frame ? frame(content, language, state, busy) : content
 }
 
 async function dispatchError(api: RoundtableApi, command: Command, fallback: string) {
