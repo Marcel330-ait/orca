@@ -4,6 +4,7 @@ import { join, resolve } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { _electron as electron, expect } from '@playwright/test'
 import { build } from 'esbuild'
+import { runProcess } from '@orca/process-host'
 import { historyScroll } from './desktop.mjs'
 import { experiment } from './evidence.mjs'
 
@@ -243,6 +244,17 @@ async function nativeChecks({ dir, check }, fixture, close) {
 
 process.env.ORCA_BACKGROUND_LAUNCH = '1'
 await experiment('native-offline-v1', expected, async ({ dir, check }) => {
+  const env = { ...process.env }
+  delete env.ORCA_ELECTRON_VITE_TARGET
+  const built = await runProcess({
+    program: process.execPath,
+    args: ['config/scripts/desktop-build/execution/run-electron-vite-build.mjs'],
+    env,
+    timeoutMs: 900000,
+    maxOutputBytes: 16000000
+  })
+  await writeFile(join(dir, 'desktop-build.log'), built.stdout + built.stderr)
+  assert.ok(built.code === 0 && !built.timedOut && !built.outputTruncated, 'Desktop build failed')
   await import('../../../config/scripts/roundtable/build.mjs')
   const outfile = join(dir, 'checks.cjs')
   await build({
@@ -261,11 +273,12 @@ await experiment('native-offline-v1', expected, async ({ dir, check }) => {
   const {
     default: { invariants, persistence, closeElectronAppForE2E }
   } = await import(pathToFileURL(outfile).href)
-  const evidence = { dir, signal: AbortSignal.timeout(100000) }
+  const evidence = { dir, signal: AbortSignal.timeout(150000) }
   for (const id of expected.slice(0, 9)) {
     await check(id, () => invariants[id](evidence))
   }
   await check('I2', () => persistence(evidence))
   await check('I3', () => historyScroll(evidence))
+  evidence.signal.throwIfAborted()
   await nativeChecks({ dir, check }, evidence.fixtureRoom, closeElectronAppForE2E)
 })

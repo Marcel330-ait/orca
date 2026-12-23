@@ -28,3 +28,7 @@ powershell.exe -NoProfile -File .\config\scripts\roundtable\start.ps1 -Rebuild
 ## Four-seat acceptance
 
 RT-8D independently accepted four-real-v1 on clean 8ecd7c347a8772814e4f52c7a3cdef0e4b27fcf0, 2026-12-23T07:41:49.216Z. Expected 14, executed 14, passed 14, failed 0, missing 0, skipped 0. Reviewer recomputed checks over both raw archives, snapshots and report before native integration started. Distinct receipts for all 12 turns. All three batches had four overlapping admitted deliveries. This evidence is historical and stale for later commits, as is the earlier P0 evidence. No further model turns allocated to the native checks.
+
+## Native integration
+
+RT-9B/C implemented the per-profile host and native desktop panel. RT-9D reviewed the sources and flagged the quit veto, cancelled navigation and local account disclosure. The lead addressed all three and added scrollable compact viewport access. Native regression uses `node tests/tools/roundtable/native.mjs` after package setup. It builds fresh output and never resumes its paused model queue. Reports in out/roundtable-reports are local only. Require the exact reviewed SHA, finished=true, stale=false, complete IDs and a clean worktree. Earlier reports are stale at any newer SHA. See the delivery manifest for the final independent verdict.
